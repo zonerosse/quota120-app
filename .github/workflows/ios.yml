@@ -2,7 +2,8 @@ name: iPhone e iPad
 
 # 1) simulatore (sempre): costruisce l'app per il simulatore e per l'iPhone vero SENZA firma (prova che si costruisce),
 #    poi la apre nel simulatore di iPhone e di iPad e fotografa lo schermo (artefatto «quota120-ios-schermate»).
-# 2) testflight (solo a mano, con «testflight: true», e solo se ci sono i 4 segreti di Apple): firma e manda a TestFlight.
+# 2) testflight (a mano con «testflight: true», oppure da solo il 1° dei mesi dispari, e solo se ci sono i 4 segreti di Apple):
+#    firma e manda a TestFlight. Ogni versione di TestFlight vale 90 giorni: così non scade mai (come Verba Manent e Scripta Manent).
 on:
   push:
     branches: [main]
@@ -12,6 +13,8 @@ on:
         description: "Manda a TestFlight (servono i segreti APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8)"
         type: boolean
         default: false
+  schedule:
+    - cron: "47 6 1 1,3,5,7,9,11 *"
 
 permissions:
   contents: read
@@ -126,7 +129,7 @@ jobs:
 
   testflight:
     needs: simulatore
-    if: github.event_name == 'workflow_dispatch' && inputs.testflight
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.testflight)
     runs-on: macos-15
     timeout-minutes: 60
     env:
